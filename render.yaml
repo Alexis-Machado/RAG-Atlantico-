@@ -1,0 +1,12 @@
+services:
+  - type: static
+    name: rag-atlantico-frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://backend-rag-atlantico.onrender.com
+      - key: GENERATE_SOURCEMAP
+        value: false
+      - key: NODE_ENV
+        value: production

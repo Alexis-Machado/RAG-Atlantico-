@@ -46,6 +46,17 @@ function App() {
     }
   };
 
+  const checkDebugInfo = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/debug`);
+      console.log('Debug info:', response.data);
+      alert(`Debug Info:\n${JSON.stringify(response.data, null, 2)}`);
+    } catch (error) {
+      console.error('Error getting debug info:', error);
+      alert(`Error getting debug info: ${error.message}`);
+    }
+  };
+
   const sendMessage = async () => {
     if (!inputMessage.trim() || isLoading) return;
 
@@ -79,10 +90,29 @@ function App() {
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      let errorContent = 'Lo siento, ocurrió un error al procesar tu consulta. Por favor, intenta de nuevo.';
+      
+      if (error.response) {
+        // Error response from server
+        const status = error.response.status;
+        const detail = error.response.data?.detail || 'Error desconocido';
+        errorContent = `Error ${status}: ${detail}`;
+        console.error('Server error details:', error.response.data);
+      } else if (error.request) {
+        // Network error
+        errorContent = 'Error de conexión. Verifica tu conexión a internet y que el servidor esté funcionando.';
+        console.error('Network error:', error.request);
+      } else {
+        // Other error
+        errorContent = `Error inesperado: ${error.message}`;
+        console.error('Unexpected error:', error.message);
+      }
+      
       const errorMessage = {
         id: Date.now() + 1,
         type: 'bot',
-        content: 'Lo siento, ocurrió un error al procesar tu consulta. Por favor, intenta de nuevo.',
+        content: errorContent,
         error: true,
         timestamp: new Date(),
       };
@@ -226,6 +256,23 @@ function App() {
                 </span>
               </div>
             )}
+            <button 
+              className="debug-btn" 
+              onClick={checkDebugInfo}
+              title="Información de debug"
+              style={{
+                marginLeft: '10px',
+                padding: '5px 10px',
+                fontSize: '12px',
+                backgroundColor: '#007bff',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer'
+              }}
+            >
+              Debug
+            </button>
           </div>
         </div>
       </header>
